@@ -59,3 +59,6 @@ gha-creds-*.json
 # Modelos del estudio con datos de terceros (nombres, domicilios, correos)
 /docs/*.docx
 *:Zone.Identifier
+
+# Credenciales OAuth de Google descargadas
+client_secret_*.json
