@@ -140,21 +140,31 @@ function Contenido({ avisos }: { avisos: ReturnType<typeof useAvisosDispositivo>
       return <p className="text-sm text-muted-foreground">Revisando este dispositivo…</p>;
     case "instalar-ios":
       return (
-        <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm">
-          <li>
-            Abrí el panel en <strong>Safari</strong> y tocá <Share className="inline size-4 align-text-bottom" />{" "}
-            <strong>Compartir</strong>.
-          </li>
-          <li>
-            Elegí <SquarePlus className="inline size-4 align-text-bottom" /> <strong>Agregar a pantalla de inicio</strong>{" "}
-            y confirmá.
-          </li>
-          <li>
-            Abrí <strong>noreste arq</strong> desde el ícono nuevo, ingresá con tu usuario (la app tiene su propia sesión)
-            y volvé acá: tu menú → <strong>Avisos en este dispositivo</strong> → <strong>Activar avisos</strong>.
-          </li>
-          <li className="text-muted-foreground">Hace falta iOS 16.4 o posterior.</li>
-        </ol>
+        <div className="flex flex-col gap-3 text-sm">
+          <p className="rounded-md bg-muted/60 p-3">
+            Estás en el navegador: el iPhone solo manda avisos a la <strong>app instalada</strong>. Instalala así:
+          </p>
+          <ol className="flex list-decimal flex-col gap-3 pl-5">
+            <li>
+              Cerrá esta ventana y tocá <Share className="inline size-4 align-text-bottom" /> <strong>Compartir</strong>{" "}
+              en la barra de abajo de Safari.
+            </li>
+            <li>
+              Elegí <SquarePlus className="inline size-4 align-text-bottom" />{" "}
+              <strong>Agregar a pantalla de inicio</strong> (si no aparece, deslizá la lista hacia arriba). Si ves la opción{" "}
+              <strong>Abrir como app web</strong>, dejala activada. Tocá <strong>Agregar</strong>.
+            </li>
+            <li>
+              Salí de Safari y abrí <strong>noreste arq</strong> desde el ícono nuevo en la pantalla de inicio. Ingresá con
+              tu usuario (la app tiene su propia sesión).
+            </li>
+            <li>
+              Ahí te aparece <strong>Activar avisos</strong> en el tablero (o en tu menú →{" "}
+              <strong>Avisos en este dispositivo</strong>). Tocalo y aceptá el permiso.
+            </li>
+          </ol>
+          <p className="text-xs text-muted-foreground">Hace falta iOS 16.4 o posterior.</p>
+        </div>
       );
     case "no-soportado":
       return (
