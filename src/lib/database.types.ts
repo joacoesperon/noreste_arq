@@ -26,6 +26,7 @@ export type Database = {
           subido_por: string | null
           tamano: number | null
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           created_at?: string
@@ -77,6 +78,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dni_cuit?: string | null
@@ -114,6 +116,7 @@ export type Database = {
           tipo: string
           ubicacion: string | null
         }
+        ComputedFields: never
         Insert: {
           atendida?: boolean
           created_at?: string
@@ -152,6 +155,7 @@ export type Database = {
           nombre: string
           orden: number
         }
+        ComputedFields: never
         Insert: {
           clave?: boolean
           completados?: string[]
@@ -192,6 +196,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -228,6 +233,7 @@ export type Database = {
           nota: string | null
           numero: number
         }
+        ComputedFields: never
         Insert: {
           bloques: Json
           contenido: Json
@@ -280,6 +286,7 @@ export type Database = {
           updated_at: string
           version_actual: number
         }
+        ComputedFields: never
         Insert: {
           contenido: Json
           created_at?: string
@@ -329,6 +336,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           datos?: Json
           honorarios?: Json | null
@@ -353,6 +361,67 @@ export type Database = {
           },
         ]
       }
+      google_cuenta: {
+        Row: {
+          conectada_at: string
+          conectada_por: string | null
+          email: string
+          id: boolean
+          lista_tareas_id: string | null
+          refresh_token: string
+          sincronizando_hasta: string | null
+          ultima_sincronizacion: string | null
+          ultimo_error: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          conectada_at?: string
+          conectada_por?: string | null
+          email: string
+          id?: boolean
+          lista_tareas_id?: string | null
+          refresh_token: string
+          sincronizando_hasta?: string | null
+          ultima_sincronizacion?: string | null
+          ultimo_error?: string | null
+        }
+        Update: {
+          conectada_at?: string
+          conectada_por?: string | null
+          email?: string
+          id?: boolean
+          lista_tareas_id?: string | null
+          refresh_token?: string
+          sincronizando_hasta?: string | null
+          ultima_sincronizacion?: string | null
+          ultimo_error?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "google_cuenta_conectada_por_fkey"
+            columns: ["conectada_por"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      google_tareas_borradas: {
+        Row: {
+          created_at: string
+          task_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          task_id: string
+        }
+        Update: {
+          created_at?: string
+          task_id?: string
+        }
+        Relationships: []
+      }
       indices_cac: {
         Row: {
           created_by: string | null
@@ -360,6 +429,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_by?: string | null
           mes: string
@@ -393,6 +463,7 @@ export type Database = {
           moneda: string
           proveedor_id: string
         }
+        ComputedFields: never
         Insert: {
           archivo?: string | null
           created_at?: string
@@ -437,6 +508,7 @@ export type Database = {
           proveedor_id: string
           texto: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           material_id: string
@@ -478,6 +550,7 @@ export type Database = {
           ultimo_error: string | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -530,6 +603,7 @@ export type Database = {
           unidad: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           codigo?: string | null
@@ -566,6 +640,7 @@ export type Database = {
           rol: string | null
           staff_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contacto?: string | null
           id?: string
@@ -610,6 +685,7 @@ export type Database = {
           orden: number
           responsable: string | null
         }
+        ComputedFields: never
         Insert: {
           contacto?: string | null
           especialidad: string
@@ -653,6 +729,7 @@ export type Database = {
           sin_recibo: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cotizacion?: number | null
           created_at?: string
@@ -720,6 +797,7 @@ export type Database = {
           obra_id: string
           rubro: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -759,6 +837,7 @@ export type Database = {
           obra_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -802,6 +881,7 @@ export type Database = {
           sup_descubierta: number | null
           sup_semicubierta: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           nombre: string
@@ -857,6 +937,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asistente_paso?: number
           borrador?: boolean
@@ -933,6 +1014,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           clave: string
           contenido: Json
@@ -970,6 +1052,7 @@ export type Database = {
           proveedor_id: string
           referencia: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1044,6 +1127,7 @@ export type Database = {
           rubro: string
           unidad: string | null
         }
+        ComputedFields: never
         Insert: {
           cantidad?: number
           descripcion: string
@@ -1118,6 +1202,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cac_base?: string | null
           cotizacion_usd?: number | null
@@ -1180,6 +1265,7 @@ export type Database = {
           visible: boolean | null
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           cover?: string | null
           created_at?: string
@@ -1235,6 +1321,7 @@ export type Database = {
           web_dominio: string | null
           web_plataforma: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           contacto?: string | null
@@ -1277,6 +1364,45 @@ export type Database = {
         }
         Relationships: []
       }
+      push_suscripciones: {
+        Row: {
+          auth: string
+          created_at: string
+          dispositivo: string | null
+          endpoint: string
+          id: string
+          p256dh: string
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          dispositivo?: string | null
+          endpoint: string
+          id?: string
+          p256dh: string
+          staff_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          dispositivo?: string | null
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_suscripciones_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       staff: {
         Row: {
           activo: boolean
@@ -1287,6 +1413,7 @@ export type Database = {
           rol: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -1316,6 +1443,7 @@ export type Database = {
           tarea_id: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -1364,6 +1492,8 @@ export type Database = {
           estado: string
           evidencia: string | null
           fecha: string | null
+          google_pendiente_desde: string | null
+          google_task_id: string | null
           horas_reales: number | null
           id: string
           obra_id: string | null
@@ -1373,6 +1503,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aprobada_at?: string | null
           aprobada_por?: string | null
@@ -1387,6 +1518,8 @@ export type Database = {
           estado?: string
           evidencia?: string | null
           fecha?: string | null
+          google_pendiente_desde?: string | null
+          google_task_id?: string | null
           horas_reales?: number | null
           id?: string
           obra_id?: string | null
@@ -1410,6 +1543,8 @@ export type Database = {
           estado?: string
           evidencia?: string | null
           fecha?: string | null
+          google_pendiente_desde?: string | null
+          google_task_id?: string | null
           horas_reales?: number | null
           id?: string
           obra_id?: string | null
@@ -1480,6 +1615,7 @@ export type Database = {
           id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           archivo_id: string
           created_at?: string
@@ -1530,6 +1666,7 @@ export type Database = {
           proveedor_id: string | null
           referencia: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "precios_created_by_fkey"
@@ -1563,7 +1700,10 @@ export type Database = {
       }
     }
     Functions: {
-      aplicar_solo_lectura: { Args: never; Returns: undefined }
+      aplicar_solo_lectura: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       crear_version_documento: {
         Args: {
           p_bloques: Json
@@ -1574,6 +1714,16 @@ export type Database = {
         }
         Returns: number
       }
+      google_estado: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          conectada_at: string
+          email: string
+          pendientes: number
+          ultima_sincronizacion: string
+          ultimo_error: string
+        }[]
+      }
       guardar_cronograma: {
         Args: { p_etapas: Json; p_obra_id: string; p_tipo: string }
         Returns: string
@@ -1582,12 +1732,12 @@ export type Database = {
         Args: { p_items: Json; p_presupuesto_id: string }
         Returns: undefined
       }
-      is_staff: { Args: never; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       marcar_item_etapa: {
         Args: { p_etapa_id: string; p_hecho: boolean; p_item: string }
         Returns: undefined
       }
-      puede_editar: { Args: never; Returns: boolean }
+      puede_editar: { Args: Record<PropertyKey, never>; Returns: boolean }
       reemplazar_listas_obra: {
         Args: {
           p_colaboradores?: Json

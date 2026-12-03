@@ -19,12 +19,10 @@ export const tareaSchema = z.object({
 
 export type TareaInput = z.input<typeof tareaSchema>;
 
+// Los dos son opcionales. Sin revisor, la puede aprobar cualquier otra persona del estudio.
 export const envioRevisionSchema = z.object({
-  checklist: z.record(z.string(), z.boolean()),
-  horas_reales: z.number({ error: "Registrá las horas reales" }).positive("Registrá las horas reales").max(10000),
-  evidencia: z.string().trim().min(1, "Adjuntá el link o archivo final").max(2000),
-  comentario_cierre: z.string().trim().min(1, "Dejá un comentario con lo hecho, lo pendiente y las dudas").max(5000),
-  revisor_id: z.uuid({ error: "Elegí quién revisa" }),
+  comentario_cierre: texto(5000),
+  revisor_id: z.uuid().nullish().transform((v) => v ?? null),
 });
 
 export type EnvioRevisionInput = z.input<typeof envioRevisionSchema>;

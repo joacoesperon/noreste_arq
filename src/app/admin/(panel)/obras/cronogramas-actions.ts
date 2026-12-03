@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { programarSincronizacionGoogle } from "@/lib/google/tareas";
 
 type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -44,6 +45,7 @@ export async function guardarCronograma(obraId: string, tipo: string, etapas: un
   }
   // Las fechas clave crean o mueven tareas: refrescar todo el panel.
   revalidatePath("/admin", "layout");
+  programarSincronizacionGoogle();
   return { ok: true };
 }
 
@@ -63,6 +65,7 @@ export async function eliminarCronograma(obraId: string, tipo: string): Promise<
   if (vaciarError || error) return { ok: false, error: "No se pudo eliminar el cronograma." };
 
   revalidatePath("/admin", "layout");
+  programarSincronizacionGoogle();
   return { ok: true };
 }
 

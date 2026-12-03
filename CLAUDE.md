@@ -51,12 +51,18 @@ Requisitos del panel: `docs/alcance-panel-estudio.pdf` y `docs/Noreste_Modificac
 
 ## Tablero, archivos y visor (etapa 3)
 
-- Tareas: `tareas` + `tarea_eventos` (historial). Tipo `entrega` = entrega de documentación: checklist del PDF (`src/lib/tareas/checklist.ts`, ids estables) y aprobación de otra persona; la restricción `entrega_aprobada` lo garantiza en la base. Acciones en `admin/(panel)/tareas/actions.ts`; UI en `src/components/admin/tareas/` (el detalle es un Sheet dentro de `TareasProvider`).
+- Tareas: `tareas` + `tarea_eventos` (historial). Tipo `entrega` = entrega de documentación: se envía a revisión con comentario y revisor (los dos opcionales; sin revisor la aprueba cualquier otra persona) y se cierra con la aprobación de otra persona; la restricción `entrega_aprobada` lo garantiza en la base. El checklist del PDF está en pausa: `docs/checklist-entrega.md` (columnas `checklist`, `horas_reales`, `evidencia` sin uso). Acciones en `admin/(panel)/tareas/actions.ts`; UI en `src/components/admin/tareas/` (el detalle es un Sheet dentro de `TareasProvider`).
 - El tablero (`/admin`) agrupa por semana (lunes a domingo, hora de Buenos Aires): `src/lib/tareas/semanas.ts`.
 - Archivos: bucket privado `obra-archivos` + tabla `archivos`. Se suben desde el navegador (`src/lib/supabase/client.ts`) y se registran con `registrarArchivo`; se descargan con links firmados cortos.
 - Visor IFC: That Open Engine (`src/components/visor/visor-ifc.tsx`). Worker y WASM se copian a `public/visor/` en `postinstall`. **web-ifc fijado en 0.0.77**: el paquete 0.0.78 trae el JS y el WASM desincronizados. Links para clientes: `visor_links` (`expires_at` null = sin vencimiento); la página pública `src/app/visor/[token]` (root layout propio) busca el link y genera un acceso de 1 hora al archivo en cada visita con la service role (`src/lib/supabase/admin.ts`, env `SUPABASE_SERVICE_ROLE_KEY`, solo servidor). Revocar = borrar la fila, corta el acceso en el acto.
 - El correo diario y el reporte semanal a clientes quedan para después de terminar el sistema.
 - Portal del cliente: `obra_links` (un link por obra, `expires_at` null = sin vencimiento), botón «Compartir con el cliente» en la ficha. Página pública `src/app/cliente/[token]` (root layout propio); los datos los arma `src/lib/portal/datos.ts` con la service role y eligen qué ve el cliente: resumen, cronogramas con avance, gastos previstos (`pagado = false`) de las próximas 8 semanas, IFC de «Modelos 3D» y PDF/imágenes de «Planos» (panel lateral del visor). Todo de solo lectura.
+
+## Google Calendar y Google Tasks
+
+- Cuenta de Google del estudio conectada por OAuth (`/api/google/conectar` → `/api/google/callback`, env `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, permisos `calendar.readonly` + `tasks`). Refresh token en `google_cuenta` (una fila, sin políticas: solo service role); el panel ve el estado con `google_estado()`.
+- Página `/admin/calendario`: grilla mensual con los eventos de los calendarios visibles de la cuenta (`src/lib/google/calendario.ts`) + las tareas del panel con fecha (se abren en el Sheet de tareas).
+- Tareas → Google Tasks (lista «noreste arq»), un solo sentido: `src/lib/google/tareas.ts`. Triggers marcan `tareas.google_pendiente_desde` y encolan borrados en `google_tareas_borradas`; `programarSincronizacionGoogle()` (con `after()`) manda los cambios tras cada acción que toque tareas. **Toda acción nueva que cree/edite/borre tareas (o renombre obras) debe llamarla.** Repaso diario: cron `/api/cron/google`. Las completadas que nunca se mandaron no se crean.
 
 ## Gastos de obra
 
@@ -85,7 +91,8 @@ Requisitos del panel: `docs/alcance-panel-estudio.pdf` y `docs/Noreste_Modificac
 ## Correos y tareas programadas
 
 - `src/lib/correo.ts` (Resend). Variables: `RESEND_API_KEY`, `CORREO_DE`, `CORREO_SOLO_A` (modo prueba: solo esas direcciones), `NEXT_PUBLIC_SITE_URL`. Sin clave no se envía nada (solo log).
-- Avisos de entregas: al revisor al enviar a revisión, y al responsable al aprobar o devolver. El link `/admin?tarea=<id>` abre la tarea.
+- Avisos de entregas (correo + push): al revisor al enviar a revisión, y al responsable al aprobar o devolver. El link `/admin?tarea=<id>` abre la tarea.
+- Avisos push: el panel es una web app instalable (`public/panel.webmanifest`, scope `/admin`; `public/sw.js` solo muestra avisos, sin caché). Cada persona los activa por dispositivo (menú de usuario → «Avisos en este dispositivo», o la sugerencia del tablero); en iPhone solo con el panel agregado a la pantalla de inicio (iOS 16.4+). Suscripciones en `push_suscripciones` (cada uno las suyas); envío con `enviarPush()` de `src/lib/push.ts` (service role, borra las vencidas). Variables: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (opcional). Sin claves no se envía nada (solo log).
 - Crons en `vercel.json`, autenticados con `CRON_SECRET` (el proxy deja pasar `/api/cron/*`); usan la service role (`src/lib/supabase/admin.ts`).
 
 ## Notas

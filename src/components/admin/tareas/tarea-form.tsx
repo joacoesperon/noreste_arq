@@ -110,7 +110,7 @@ export function TareaForm({
       </div>
       {datos.tipo === "entrega" && (
         <p className="rounded-md bg-muted/60 p-3 text-xs text-muted-foreground">
-          Las entregas de documentación se cierran con el checklist y la aprobación de otra persona.
+          Las entregas de documentación se cierran con la aprobación de otra persona.
         </p>
       )}
       <div className="flex flex-col gap-2">

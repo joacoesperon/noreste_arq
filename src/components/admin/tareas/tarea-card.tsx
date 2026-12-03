@@ -2,7 +2,6 @@
 
 import { ClipboardCheck } from "lucide-react";
 import type { TareaResumen } from "@/lib/tareas/queries";
-import { checklistProgreso } from "@/lib/tareas/checklist";
 import { formatDia } from "@/lib/tareas/semanas";
 import { cn } from "@/lib/utils";
 import { EstadoTareaBadge } from "./estado-tarea-badge";
@@ -19,7 +18,6 @@ export function TareaCard({
 }) {
   const { abrir, nombre } = useTareas();
   const vencida = tarea.estado !== "completada" && tarea.fecha !== null && tarea.fecha < hoy;
-  const progreso = tarea.tipo === "entrega" ? checklistProgreso(tarea.checklist) : null;
 
   return (
     <button
@@ -48,11 +46,6 @@ export function TareaCard({
           </span>
         )}
         <span className="text-muted-foreground">{nombre(tarea.responsable_id) ?? "sin asignar"}</span>
-        {progreso && tarea.estado !== "completada" && tarea.estado !== "en_revision" && (
-          <span className="text-muted-foreground">
-            checklist {progreso.hechos}/{progreso.total}
-          </span>
-        )}
       </div>
     </button>
   );

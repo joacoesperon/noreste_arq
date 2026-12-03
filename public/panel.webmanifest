@@ -1,0 +1,17 @@
+{
+  "name": "noreste arq · panel",
+  "short_name": "noreste arq",
+  "description": "Panel del estudio",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#181818",
+  "lang": "es",
+  "icons": [
+    { "src": "/images/app/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/app/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/app/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

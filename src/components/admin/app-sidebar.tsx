@@ -5,8 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   Building2,
   Calculator,
+  CalendarDays,
   ChevronsUpDown,
   FileText,
   Globe,
@@ -20,6 +22,7 @@ import {
 import { signOut } from "@/app/admin/actions";
 import type { StaffUser } from "@/lib/auth";
 import { ChangePasswordDialog } from "@/components/admin/change-password-dialog";
+import { AvisosDialog } from "@/components/admin/avisos/avisos-dispositivo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -55,6 +58,7 @@ type NavItem = {
 
 const estudio = (paraRevisar: number): NavItem[] => [
   { title: "Tablero", href: "/admin", icon: LayoutDashboard, badge: paraRevisar },
+  { title: "Calendario", href: "/admin/calendario", icon: CalendarDays },
   { title: "Obras", href: "/admin/obras", icon: Building2 },
   { title: "Documentos", href: "/admin/documentos", icon: FileText },
   { title: "Presupuestador", href: "/admin/presupuestador", icon: Calculator },
@@ -133,6 +137,7 @@ export function AppSidebar({
   consultasNuevas: number;
 }) {
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [avisosOpen, setAvisosOpen] = useState(false);
 
   return (
     <Sidebar collapsible="icon">
@@ -182,10 +187,16 @@ export function AppSidebar({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {staff.rol !== "lectura" && (
-                  <DropdownMenuItem onSelect={() => setPasswordOpen(true)}>
-                    <KeyRound />
-                    Cambiar contraseña
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem onSelect={() => setAvisosOpen(true)}>
+                      <Bell />
+                      Avisos en este dispositivo
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setPasswordOpen(true)}>
+                      <KeyRound />
+                      Cambiar contraseña
+                    </DropdownMenuItem>
+                  </>
                 )}
                 <form action={signOut}>
                   <DropdownMenuItem asChild>
@@ -202,6 +213,7 @@ export function AppSidebar({
       </SidebarFooter>
       <SidebarRail />
       <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
+      <AvisosDialog open={avisosOpen} onOpenChange={setAvisosOpen} />
     </Sidebar>
   );
 }

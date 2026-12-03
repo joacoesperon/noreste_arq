@@ -4,7 +4,7 @@ import type { Database } from "@/lib/database.types";
 
 /**
  * Cliente con la service role: saltea RLS. Solo para lo que no tiene usuario
- * logueado y RLS no puede resolver (hoy: la página pública del visor).
+ * logueado y RLS no puede resolver (visor y portal públicos, crons, envío de avisos push).
  * Nunca importarlo desde componentes de cliente.
  */
 export function createAdminClient() {

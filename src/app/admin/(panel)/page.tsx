@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NuevaTarea } from "@/components/admin/tareas/nueva-tarea";
 import { TareaCard } from "@/components/admin/tareas/tarea-card";
+import { SugerenciaAvisos } from "@/components/admin/avisos/avisos-dispositivo";
 import { TareasProvider } from "@/components/admin/tareas/tareas-context";
 
 export const metadata: Metadata = { title: "Tablero" };
@@ -34,7 +35,9 @@ export default async function TableroPage({ searchParams }: Props) {
   const completadas = await contarCompletadasDesde(s.actual.desde);
   const yo = staff!.id;
 
-  const paraRevisar = abiertas.filter((t) => t.estado === "en_revision" && t.revisor_id === yo);
+  const paraRevisar = abiertas.filter(
+    (t) => t.estado === "en_revision" && (t.revisor_id === yo || (!t.revisor_id && t.responsable_id !== yo))
+  );
   const visibles = soloMias ? abiertas.filter((t) => t.responsable_id === yo) : abiertas;
 
   const columnas: Record<Columna, TareaResumen[]> = { actual: [], proxima: [], despues: [] };
@@ -80,6 +83,8 @@ export default async function TableroPage({ searchParams }: Props) {
             <NuevaTarea />
           </div>
         </div>
+
+        {staff!.rol !== "lectura" && <SugerenciaAvisos />}
 
         {paraRevisar.length > 0 && (
           <section className="flex flex-col gap-3">

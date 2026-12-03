@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,8 +17,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: {
     icon: "/images/favicon.png",
-    apple: "/images/favicon.png",
+    apple: "/images/app/apple-touch-icon.png",
   },
+  // Web app instalable (avisos push en el celular): public/panel.webmanifest + public/sw.js.
+  manifest: "/panel.webmanifest",
+  appleWebApp: { capable: true, title: "noreste arq", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 // Root layout propio del panel: no comparte CSS con el sitio público.

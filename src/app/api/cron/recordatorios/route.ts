@@ -3,6 +3,7 @@ import { SITE_URL, enviarCorreo } from "@/lib/correo";
 import { datosEstudio } from "@/lib/documentos/estudio";
 import { mensajePedidoLista } from "@/lib/presupuestador/whatsapp";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { programarSincronizacionGoogle } from "@/lib/google/tareas";
 import { hoyAR } from "@/lib/tareas/semanas";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,7 @@ export async function GET(request: NextRequest) {
       descripcion: `Proveedores: ${pendientesWhatsapp.join(", ")}.\nEn ${SITE_URL}/admin/presupuestador/proveedores cada uno tiene el botón de WhatsApp con el mensaje armado.`,
       fecha: hoyAR(),
     });
+    programarSincronizacionGoogle();
   }
 
   return NextResponse.json({ ok: true, correos, whatsapp: pendientesWhatsapp.length });

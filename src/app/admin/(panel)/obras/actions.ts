@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { getStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { programarSincronizacionGoogle } from "@/lib/google/tareas";
 import { BUCKET_ARCHIVOS } from "@/lib/archivos/constants";
 import { ULTIMO_PASO } from "@/lib/obras/asistente";
 import {
@@ -27,6 +28,8 @@ function primerError(error: z.ZodError) {
 function revalidarObra(obraId: string) {
   revalidatePath("/admin/obras");
   revalidatePath(`/admin/obras/${obraId}`);
+  // Si cambió el nombre de la obra, sus tareas en Google Tasks se actualizan.
+  programarSincronizacionGoogle();
 }
 
 /** Avanza el punto de retome del asistente, sin retroceder si se edita un paso anterior. */
@@ -194,6 +197,7 @@ export async function eliminarObra(obraId: string) {
   const { error } = await supabase.from("obras").delete().eq("id", obraId);
   if (error) return { ok: false as const, error: "No se pudo eliminar la obra." };
 
+  programarSincronizacionGoogle(); // sus tareas se borraron en cascada
   revalidatePath("/admin/obras");
   redirect("/admin/obras");
 }

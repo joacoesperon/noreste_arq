@@ -8,13 +8,13 @@ export type TareaEvento = Tables["tarea_eventos"]["Row"];
 
 export type TareaResumen = Pick<
   Tarea,
-  "id" | "titulo" | "tipo" | "estado" | "fecha" | "obra_id" | "responsable_id" | "revisor_id" | "checklist" | "completada_at"
+  "id" | "titulo" | "tipo" | "estado" | "fecha" | "obra_id" | "responsable_id" | "revisor_id" | "completada_at"
 > & {
   obra: { id: string; titulo: string } | null;
 };
 
 const RESUMEN =
-  "id, titulo, tipo, estado, fecha, obra_id, responsable_id, revisor_id, checklist, completada_at, obra:obras(id, titulo)";
+  "id, titulo, tipo, estado, fecha, obra_id, responsable_id, revisor_id, completada_at, obra:obras(id, titulo)";
 
 /** Tareas abiertas (no completadas) de todas las obras, para el tablero. */
 export async function listTareasAbiertas(): Promise<TareaResumen[]> {
@@ -83,13 +83,27 @@ export async function listObrasOpciones(): Promise<ObraOpcion[]> {
   return data;
 }
 
-/** Entregas esperando la revisión de esta persona (aviso en el menú). */
+/** Entregas esperando la revisión de esta persona, o de cualquiera si no eligieron revisor (aviso en el menú). */
 export async function contarParaRevisar(staffId: string) {
   const supabase = await createClient();
   const { count } = await supabase
     .from("tareas")
     .select("id", { count: "exact", head: true })
     .eq("estado", "en_revision")
-    .eq("revisor_id", staffId);
+    .or(`revisor_id.eq.${staffId},and(revisor_id.is.null,responsable_id.neq.${staffId})`);
   return count ?? 0;
+}
+
+/** Tareas con fecha entre dos días (incluidos), para el calendario. */
+export async function listTareasEntre(desde: string, hasta: string): Promise<TareaResumen[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("tareas")
+    .select(RESUMEN)
+    .gte("fecha", desde)
+    .lte("fecha", hasta)
+    .order("fecha")
+    .order("created_at");
+  if (error) throw error;
+  return data;
 }

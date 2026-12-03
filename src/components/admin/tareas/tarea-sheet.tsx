@@ -13,7 +13,6 @@ import {
   eliminarTarea,
   actualizarTarea,
 } from "@/app/admin/(panel)/tareas/actions";
-import { checklistProgreso } from "@/lib/tareas/checklist";
 import type { TareaDetalle } from "@/lib/tareas/queries";
 import {
   AlertDialog,
@@ -32,7 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { ChecklistEntrega } from "./checklist-entrega";
+import { EnvioRevision } from "./envio-revision";
 import { EstadoTareaBadge } from "./estado-tarea-badge";
 import { TareaForm } from "./tarea-form";
 import { useTareas } from "./tareas-context";
@@ -60,7 +59,7 @@ export function TareaSheet({ tareaId, onClose }: { tareaId: string | null; onClo
   const [cargando, setCargando] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [checklistOpen, setChecklistOpen] = useState(false);
+  const [envioOpen, setEnvioOpen] = useState(false);
   const [comentario, setComentario] = useState("");
   const [motivo, setMotivo] = useState("");
   const [devolviendo, setDevolviendo] = useState(false);
@@ -103,7 +102,6 @@ export function TareaSheet({ tareaId, onClose }: { tareaId: string | null; onClo
   };
 
   const esResponsable = tarea ? (tarea.responsable_id ?? tarea.created_by) === yo : false;
-  const progreso = tarea ? checklistProgreso(tarea.checklist) : null;
 
   return (
     <Sheet open={tareaId !== null} onOpenChange={(open) => !open && onClose()}>
@@ -179,12 +177,11 @@ export function TareaSheet({ tareaId, onClose }: { tareaId: string | null; onClo
                       ))}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Checklist {progreso?.hechos}/{progreso?.total}. Para cerrar la entrega completá el checklist y
-                      enviala a revisión.
+                      Para cerrar la entrega, enviala a revisión: la aprueba otra persona del estudio.
                     </p>
-                    <Button size="sm" className="self-start" onClick={() => setChecklistOpen(true)}>
+                    <Button size="sm" className="self-start" onClick={() => setEnvioOpen(true)}>
                       <ClipboardCheck />
-                      Checklist y envío a revisión
+                      Enviar a revisión
                     </Button>
                   </div>
                 )}
@@ -192,7 +189,13 @@ export function TareaSheet({ tareaId, onClose }: { tareaId: string | null; onClo
                 {tarea.tipo === "entrega" && tarea.estado === "en_revision" && (
                   <div className="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/40">
                     <p className="text-sm">
-                      En revisión por <span className="font-medium">{nombre(tarea.revisor_id) ?? "—"}</span>
+                      {tarea.revisor_id ? (
+                        <>
+                          En revisión por <span className="font-medium">{nombre(tarea.revisor_id) ?? "—"}</span>
+                        </>
+                      ) : (
+                        "En revisión: la puede aprobar cualquier otra persona del estudio"
+                      )}
                     </p>
                     <DatosCierre tarea={tarea} />
                     {esResponsable ? (
@@ -372,11 +375,11 @@ export function TareaSheet({ tareaId, onClose }: { tareaId: string | null; onClo
               </AlertDialog>
             </div>
 
-            {tarea.tipo === "entrega" && checklistOpen && (
-              <ChecklistEntrega
+            {tarea.tipo === "entrega" && envioOpen && (
+              <EnvioRevision
                 tarea={tarea}
-                open={checklistOpen}
-                onOpenChange={setChecklistOpen}
+                open={envioOpen}
+                onOpenChange={setEnvioOpen}
                 onEnviada={() => recargar(tarea.id)}
               />
             )}
@@ -387,26 +390,32 @@ export function TareaSheet({ tareaId, onClose }: { tareaId: string | null; onClo
   );
 }
 
+/** Lo que se cargó al enviar a revisión. Link y horas solo los tienen entregas anteriores (cuando había checklist). */
 function DatosCierre({ tarea }: { tarea: TareaDetalle }) {
-  const esLink = tarea.evidencia?.startsWith("http");
+  const evidencia = tarea.evidencia;
+  if (!evidencia && tarea.horas_reales == null && !tarea.comentario_cierre) return null;
   return (
     <dl className="grid gap-2 text-sm">
-      <div>
-        <dt className="text-xs text-muted-foreground">Entrega</dt>
-        <dd className="break-all">
-          {esLink ? (
-            <a href={tarea.evidencia!} target="_blank" rel="noreferrer" className="underline">
-              {tarea.evidencia}
-            </a>
-          ) : (
-            (tarea.evidencia ?? "—")
-          )}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-muted-foreground">Horas reales</dt>
-        <dd>{tarea.horas_reales?.toLocaleString("es-AR") ?? "—"}</dd>
-      </div>
+      {evidencia && (
+        <div>
+          <dt className="text-xs text-muted-foreground">Entrega</dt>
+          <dd className="break-all">
+            {evidencia.startsWith("http") ? (
+              <a href={evidencia} target="_blank" rel="noreferrer" className="underline">
+                {evidencia}
+              </a>
+            ) : (
+              evidencia
+            )}
+          </dd>
+        </div>
+      )}
+      {tarea.horas_reales != null && (
+        <div>
+          <dt className="text-xs text-muted-foreground">Horas reales</dt>
+          <dd>{tarea.horas_reales.toLocaleString("es-AR")}</dd>
+        </div>
+      )}
       {tarea.comentario_cierre && (
         <div>
           <dt className="text-xs text-muted-foreground">Comentario</dt>

@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getStaff, type StaffUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { programarSincronizacionGoogle } from "@/lib/google/tareas";
 import { SITE_URL, enviarCorreo } from "@/lib/correo";
-import { checklistCompleto } from "@/lib/tareas/checklist";
+import { enviarPush } from "@/lib/push";
 import { estadoTareaLabel } from "@/lib/tareas/constants";
 import { getTarea, type TareaDetalle } from "@/lib/tareas/queries";
 import { envioRevisionSchema, tareaSchema } from "@/lib/tareas/schemas";
@@ -26,6 +28,8 @@ const ERROR: Resultado = { ok: false, error: "No se pudo guardar. Probá de nuev
 function revalidar() {
   // El tablero, las fichas de obra y el menú muestran tareas.
   revalidatePath("/admin", "layout");
+  // Y Google Tasks (si está conectado): solo manda lo que cambió.
+  programarSincronizacionGoogle();
 }
 
 async function registrar(ctx: Contexto, tareaId: string, tipo: string, detalle?: string | null) {
@@ -34,7 +38,10 @@ async function registrar(ctx: Contexto, tareaId: string, tipo: string, detalle?:
     .insert({ tarea_id: tareaId, actor_id: ctx.staff.id, tipo, detalle: detalle ?? null });
 }
 
-/** Avisos por correo de las entregas (pregunta 18): al revisor, y al responsable cuando se resuelve. */
+/**
+ * Avisos de las entregas (pregunta 18): al revisor, y al responsable cuando se resuelve.
+ * Push a sus dispositivos (web app con avisos activados) y correo.
+ */
 async function avisarEntrega(ctx: Contexto, id: string, evento: "revision" | "aprobada" | "devuelta", detalle?: string) {
   const { data: t } = await ctx.supabase
     .from("tareas")
@@ -43,11 +50,25 @@ async function avisarEntrega(ctx: Contexto, id: string, evento: "revision" | "ap
     .single();
   if (!t) return;
   const destinatarioId = evento === "revision" ? t.revisor_id : t.responsable_id;
-  if (!destinatarioId) return;
+  if (!destinatarioId || destinatarioId === ctx.staff.id) return;
+
+  const obra = t.obra?.titulo ? ` · ${t.obra.titulo}` : "";
+  const quien = ctx.staff.nombre.split(" ")[0];
+  const push = {
+    titulo:
+      evento === "revision" ? "Entrega para revisar" : evento === "aprobada" ? "Entrega aprobada" : "Entrega devuelta",
+    cuerpo:
+      evento === "revision"
+        ? `${quien} te mandó a revisar «${t.titulo}»${obra}`
+        : `${quien} ${evento === "aprobada" ? "aprobó" : "devolvió"} «${t.titulo}»${obra}${detalle ? `: ${detalle}` : ""}`,
+    url: `/admin?tarea=${id}`,
+    etiqueta: `tarea-${id}`,
+  };
+  after(() => enviarPush([destinatarioId], push));
+
   const { data: persona } = await ctx.supabase.from("staff").select("nombre, email").eq("id", destinatarioId).single();
   if (!persona?.email) return;
 
-  const obra = t.obra?.titulo ? ` · ${t.obra.titulo}` : "";
   const boton = { texto: evento === "revision" ? "Revisar la entrega" : "Ver la tarea", url: `${SITE_URL}/admin?tarea=${id}` };
   const nombre = persona.nombre.split(" ")[0];
   if (evento === "revision") {
@@ -55,7 +76,7 @@ async function avisarEntrega(ctx: Contexto, id: string, evento: "revision" | "ap
       para: persona.email,
       asunto: `Entrega para revisar: ${t.titulo}${obra}`,
       titulo: "Tenés una entrega para revisar",
-      parrafos: [`Hola ${nombre}, ${ctx.staff.nombre} envió «${t.titulo}»${obra} a revisión.`, "Revisá el checklist y la documentación, y aprobala o devolvela con lo que haya que corregir."],
+      parrafos: [`Hola ${nombre}, ${ctx.staff.nombre} envió «${t.titulo}»${obra} a revisión.`, "Revisá la documentación y aprobala o devolvela con lo que haya que corregir."],
       boton,
     });
   } else {
@@ -158,16 +179,6 @@ export async function cambiarEstado(id: string, estado: string): Promise<Resulta
   return { ok: true, id };
 }
 
-/** Guarda el avance del checklist sin enviar (se puede ir tildando de a poco). */
-export async function guardarChecklist(id: string, checklist: Record<string, boolean>): Promise<Resultado> {
-  const ctx = await contexto();
-  if (!ctx) return SIN_SESION;
-  const { error } = await ctx.supabase.from("tareas").update({ checklist }).eq("id", id).neq("estado", "completada");
-  if (error) return ERROR;
-  revalidar();
-  return { ok: true, id };
-}
-
 export async function enviarARevision(id: string, payload: unknown): Promise<Resultado> {
   const ctx = await contexto();
   if (!ctx) return SIN_SESION;
@@ -181,11 +192,8 @@ export async function enviarARevision(id: string, payload: unknown): Promise<Res
   if (t.estado === "completada" || t.estado === "en_revision") {
     return { ok: false, error: "La tarea ya fue enviada a revisión." };
   }
-  if (!checklistCompleto(datos.checklist)) {
-    return { ok: false, error: "Completá todos los puntos del checklist antes de enviar." };
-  }
   const responsable = t.responsable_id ?? ctx.staff.id;
-  if (datos.revisor_id === responsable || datos.revisor_id === ctx.staff.id) {
+  if (datos.revisor_id && (datos.revisor_id === responsable || datos.revisor_id === ctx.staff.id)) {
     return { ok: false, error: "La revisión la tiene que hacer otra persona." };
   }
 
@@ -198,7 +206,7 @@ export async function enviarARevision(id: string, payload: unknown): Promise<Res
     return ERROR;
   }
   await registrar(ctx, id, "enviada_revision", datos.comentario_cierre);
-  await avisarEntrega(ctx, id, "revision");
+  if (datos.revisor_id) await avisarEntrega(ctx, id, "revision");
   revalidar();
   return { ok: true, id };
 }
